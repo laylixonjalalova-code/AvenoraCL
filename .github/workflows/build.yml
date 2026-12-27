@@ -20,20 +20,25 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Locate Gradle project
-        run: |
-          find . -name gradlew -type f
-          find . -name build.gradle -o -name build.gradle.kts
-
       - name: Build JAR
         run: |
-          chmod +x ./avenora/gradlew
-          cd ./avenora
+          if [ -f "./gradlew" ]; then
+            PROJECT_DIR="."
+          elif [ -f "./avenora/gradlew" ]; then
+            PROJECT_DIR="./avenora"
+          else
+            echo "ERROR: gradlew not found!"
+            find . -name gradlew -type f
+            exit 1
+          fi
+
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
           ./gradlew clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: AvenoraCL-JAR
-          path: avenora/build/libs/*.jar
+          path: "**/build/libs/*.jar"
           if-no-files-found: error
